@@ -63,6 +63,12 @@ table in every run. These are the stops it removes; each one happened on a real 
 What still waits for a person does so in one place, `Review`, and says so in a field the board
 shows, `Next step`. The pickup's report starts with those cards.
 
+Three rules came from the first review of these instructions, each a way the sweep would have
+made a stop of its own: a review bot's comments are not a person's words (or each released PR
+with a nit goes back for ever); a person's words are measured from the card's mark, not from
+the start of the card (or old comments send a new card back); and a fix in `Accepted` does not
+move the mark (or an objection written during the fix is merged over).
+
 ## Not yet verified
 
 Stated plainly so nobody relies on these by accident:

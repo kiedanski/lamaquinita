@@ -31,7 +31,7 @@ applies to the card:
 | The card | Do |
 |---|---|
 | `Review`, `Accepted` or `In progress`, PR merged | Move it to `Done`, clear `Next step`, add `Merged <ISO time>: <merge sha>` under `## Log`. |
-| `Review` or `Accepted`, a person's open words on it (the skill says what counts; in `Accepted`, only words newer than the move there) | Move it to `To do`, `Next step`: `Agent: rework, <n> points from the review`. This also holds when `Auto-merge` is ticked: a person's newer words win over the box. |
+| `Review` or `Accepted`, a person's open words on it (the skill says what counts: newer than the card's mark, and never a bot's or an agent's comment) | Move it to `To do`, `Next step`: `Agent: rework, <n> points from the review`. This also holds when `Auto-merge` is ticked: a person's newer words win over the box. |
 | `Review`, open `## Questions` or exact `## Blocked`, nothing written since | Leave it. Make sure `Next step` starts with `Person:`. |
 | `Review` or `Accepted`, released, every merge gate passes | Merge (below). |
 | `Accepted`, no PR, has `## Result` (or `Review` with `Auto-merge` ticked) | Move it to `Done`, clear `Next step`. |
@@ -45,6 +45,7 @@ applies to the card:
 | `Review`, no PR, has `## Result`, `Auto-merge` not ticked | Leave it. `Next step`: `Person: read the result, then move the card to Accepted`. |
 | `In progress`, newest `Claimed:` line older than `claimStaleHours`, no push to its branch in the last `claimStaleHours` | Return it (below) with `the run that claimed it stopped`. |
 | `In progress`, no `Claimed:` line, last edited more than `claimStaleHours` ago | Leave it: a person's session has it. Name it in your report. |
+| `To do`, `Waits for:` names a card that is `Canceled` or a PR closed without a merge | Move it to `Review`, `Next step`: `Person: the work this card waits for was canceled`. Leave the line. |
 | `To do`, `Waits for:` names a card that is `Done` or a PR that is merged | Remove the line and add `Unblocked <ISO time>: <what finished>` under `## Log`. The card is a candidate in step 2. |
 | Anything else that is not in the skill's table | Change nothing. Name the card and what is wrong in your report. |
 
@@ -61,7 +62,8 @@ applies to the card:
 | No changes requested | For each reviewer, their latest review that is `APPROVED`, `CHANGES_REQUESTED` or `DISMISSED` is not `CHANGES_REQUESTED` |
 | Mergeable | GitHub reports the PR `mergeable` (no conflicts) |
 
-Read the card once more right before the merge: still `Review` or `Accepted`, still released. Merge with the
+Read the card and its comments once more right before the merge: still `Review` or `Accepted`,
+still released, no person's open words since the card's mark. Merge with the
 head commit pinned, so a push that lands in between makes the merge fail instead of merging
 unreviewed code:
 
@@ -147,7 +149,8 @@ them one after another. A card you cannot finish is parked in `Review` with `## 
 `## Blocked` and a `Person:` line in `Next step` (the skill, step 4). Do not put it in
 `To do` or in `Backlog`: the next run would take it and fail the same way.
 
-Before the run ends, check each card you claimed: none is still `In progress`. A card you
+Before the run ends, check each card you claimed: none is still `In progress`, and your
+`Claimed:` line on each is marked ` Released`. A card you
 fixed in `Accepted` goes through the merge gates again in this run: merge it when they pass.
 
 ## 4. Finish

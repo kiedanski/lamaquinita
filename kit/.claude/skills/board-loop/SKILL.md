@@ -60,7 +60,7 @@ this table is an error: the sweep (`.agents/routines/board-pickup.md`, step 1) r
 |---|---|---|---|
 | `Backlog` | a person has not released it | person | The person moves it to `To do`. |
 | `To do` | it has no unmet `Waits for:` line | agent | A pickup run claims it. The webhook starts one at once; the schedule starts one otherwise. |
-| `To do` | it has a `Waits for:` line that is not met | sweep | The sweep removes the line when the named card is `Done` or the named PR is merged. |
+| `To do` | it has a `Waits for:` line that is not met | sweep | The sweep removes the line when the named card is `Done` or the named PR is merged. If the named card is `Canceled` or the PR closed without a merge, it parks the card in `Review` for a person. |
 | `In progress` | its newest `Claimed:` line is younger than `claimStaleHours` | agent | The agent hands over to `Review`. |
 | `In progress` | its newest `Claimed:` line is older than `claimStaleHours` and its branch has had no push in that time | sweep | The sweep returns it to `To do`. The next run continues the same branch. |
 | `In progress` | it has no `Claimed:` line (a person started the session) | person | The session hands over, or the person moves the card. The sweep reports it after `claimStaleHours`. |
@@ -68,7 +68,7 @@ this table is an error: the sweep (`.agents/routines/board-pickup.md`, step 1) r
 | `Accepted` | every merge gate passes, or the card has a `## Result` and no PR | sweep | The sweep merges the PR and moves the card to `Done`. |
 | `Accepted` | checks are still running | sweep | The sweep waits `merge.waitMinutes`, then the next run tries again. |
 | `Accepted` | the PR has a conflict, a failed check or a failed required status | agent | A pickup run claims the card where it is, fixes the PR and merges it. The card stays in `Accepted`. |
-| `Accepted` | a person wrote on it after they accepted it | sweep | The sweep moves it to `To do`: newer words win over the acceptance. |
+| `Accepted` | it has a person's open words (they wrote after the card's mark) | sweep | The sweep moves it to `To do`: newer words win over the acceptance. |
 | `Accepted` | an agent failed to fix it `maxAutoReturns` times, or the PR was closed | sweep | The sweep moves it to `Review` with `## Blocked` and a `Person:` line in `Next step`. |
 | `Review` | a person wrote a review, an answer or a comment that no agent has answered | sweep | The sweep moves it to `To do`. The person does not have to move the card. |
 | `Review` | the PR is released and every merge gate passes | sweep | The sweep merges it and moves the card to `Done`. |
@@ -111,12 +111,17 @@ Agents never write Notion comments on a card, so each comment on a card is from 
 - `## Assumptions`: written by the agent: one line per choice it made where the card did not
   say (step 4).
 - `## Result`: written by the agent on a card whose work is not a code change (below).
-- `## Log`: the agent's own lines: `Claimed: …`, `PR opened …`, `Returned …`, `Merged …`.
+- `## Log`: the agent's own lines: `Claimed: …`, `PR opened …`, `Handed over …`, `Returned …`,
+  `Merged …`.
   A person can add `Waits for: <card URL or PR URL>` here (an agent can too, when a card says
   that it follows another): no run takes the card until that card is `Done` or that PR is merged.
 
-**What counts as a person's open words on a card in `Review`.** Any of these, newer than the
-card's newest `Addressed` or `Answered` line:
+**The card's mark** is the newest time among its `Handed over`, `Addressed` and `Answered`
+lines and its `(agent, <time>)` lines: the last moment an agent took in everything a person had
+written. What a person wrote before the mark is handled.
+
+**What counts as a person's open words on a card in `Review` or `Accepted`.** Any of these,
+newer than the card's mark:
 
 - a point under `## Review` with no `Addressed` line under it;
 - text under the agent's last line in `## Questions` or `## Blocked`;
@@ -126,6 +131,12 @@ card's newest `Addressed` or `Answered` line:
   comment from a person on the current head commit with no reply.
 
 A person who writes any of these has sent the work back, whether or not they moved the card.
+
+Not a person's words, whatever account posted them: a review bot's review and its inline
+comments (name the bot's marker or account in `merge.botCommentMarkers`), and any comment an
+agent wrote. An agent ends each GitHub comment with the footer the project uses for it, and
+that footer is in `merge.botCommentMarkers` too. A bot's findings gate the merge through its
+status, not through this rule.
 
 ## Identifying a card
 
@@ -190,14 +201,19 @@ last 32 hex characters of the URL (dashes removed), lowercase. Every PR body car
 8. **Answer the review.** For rework, write one `Addressed …` line under each `## Review` point.
    For review comments on GitHub, fix each and reply on its thread naming the commit.
 9. **Hand over.** The PR must not be a draft: mark it ready for review. Set `PR`, add
-   `PR opened <ISO time>: <url>` (or `Rework pushed <ISO time>, <sha>`) under `## Log`, mark
-   your `Claimed:` line ` Released`, and then:
+   `PR opened <ISO time>: <url>` (or `Rework pushed <ISO time>, <sha>`) and `Handed over
+   <ISO time>` under `## Log`. `Handed over` is the card's mark: read the card and its comments
+   once more right before you write it, and do what they say first. Keep your `Claimed:` line
+   as it is while you still answer the review (step 10), so that the sweep leaves the card to
+   you; mark it ` Released` when your session ends. Then:
    - `Auto-merge` ticked: set `Next step` to `Agent: merges when the checks pass` and move the
      card to `Review`. No person has to act.
    - Not ticked: set `Next step` to `Person: watch the video, then move the card to Accepted`
      and move the card to `Review`.
    - A card you claimed in `Accepted` (to fix its PR) stays in `Accepted`:
-     `Next step`: `Agent: merges when the checks pass`.
+     `Next step`: `Agent: merges when the checks pass`. Write no `Handed over` line for it: a
+     conflict or check fix answers nothing a person wrote, so the mark stays, and words a
+     person wrote during the fix still stop the merge.
 10. **If you are still there, finish.** Wait for the checks and the review of the head commit
     and fix what they find. If the card is released when they pass, merge as the pickup
     routine's step 1 says. The card does not depend on you for this: if your session ends, the

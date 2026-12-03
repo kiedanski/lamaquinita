@@ -29,7 +29,9 @@
     "$comment_requiredStatuses": "Names of commit statuses or check runs that must be success on the head commit, for example a review bot's status.",
     "requireReviewOnHead": false,
     "allowNoChecks": false,
-    "waitMinutes": 15
+    "waitMinutes": 15,
+    "botCommentMarkers": [],
+    "$comment_botCommentMarkers": "Text that marks a GitHub review or comment as written by a bot or an agent, for example a review bot's verdict marker and the footer agents put on their comments. Such comments never count as a person sending work back."
   },
 
   "checks": {
