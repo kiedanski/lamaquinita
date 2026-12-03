@@ -147,11 +147,12 @@ Create a full-page Notion database with exactly these properties:
 | \`Session\` | URL | |
 | \`Reached\` | Multi-select | ${stages} |
 | \`Auto-merge\` | Checkbox | |
+| \`Next step\` | Text | |
 
 Or ask Claude (with the Notion connector): "Create a Notion database called Board in <page>
 with these properties: …" and paste the table above.
 
-Then, by hand: make \`Backlog\` the default \`Status\`, add a board view grouped by \`Status\`,
+Then, by hand: make \`Backlog\` the default \`Status\`, add a board view grouped by \`Status\` that shows \`Next step\` on each card,
 and put the database URL and its data source id (\`collection://…\`) in
 \`.agents/lamaquinita.json\` (\`board.url\`, \`board.dataSource\`).
 
@@ -171,7 +172,7 @@ Repository \`${config.repo}\`, the environment above, connectors as listed.
 
 | Routine | Prompt | Connectors | Trigger |
 |---|---|---|---|
-| Board pickup | \`Read .agents/routines/board-pickup.md and follow it exactly. The card that started this run, if any, is named in the routine-fire-payload block.\` | Notion, GitHub | Schedule: hourly |
+| Board pickup | \`Read .agents/routines/board-pickup.md and follow it exactly. The card that started this run, if any, is named in the routine-fire-payload block.\` | Notion, GitHub | Schedule: hourly (required, also with the webhook) |
 | Board sync | \`Read .agents/routines/board-sync.md and follow it exactly.\` | Notion, GitHub | Schedule: a few times a day |
 ${config.incidents.slackChannel ? `| Incident response (optional) | \`Read .agents/routines/incident-response.md and follow it exactly.\` | Notion, GitHub, Slack (${config.incidents.slackChannel}) | API, from your monitoring tool |\n` : ''}
 ## 4. Connector permissions (claude.ai/customize/connectors)

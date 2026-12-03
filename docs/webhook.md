@@ -57,9 +57,12 @@ Do not select any properties to send; the relay reads only the page's id. If a c
 possible in your setup, append `?key=<secret>` to the URL instead (less good: URLs end up in more
 logs than headers).
 
-Then slow the pickup's schedule down (every 2 hours). It still does two jobs: it catches a
-missed webhook, and it starts the cards that were over `maxInProgress` when they were moved,
-because nothing fires when a card being built finishes.
+Then slow the pickup's schedule down (every 2 hours). **Do not remove it.** Notion fires only on
+the changes above, and the relay makes one attempt. The schedule is what catches a missed
+webhook, starts the cards that were over `maxInProgress` when they were moved (nothing fires
+when a card being built finishes), merges a released PR whose checks were still running when
+the box was ticked, returns a card whose run stopped, and sees a review or a comment that a
+person wrote without moving the card.
 
 With the webhook on, a card is picked up within a minute of landing in `To do`. Write the card
 first, or create it in `Backlog` and move it when it is ready.
