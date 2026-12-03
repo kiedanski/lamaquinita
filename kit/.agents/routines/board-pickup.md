@@ -45,7 +45,7 @@ applies to the card:
 | `Review`, PR closed without a merge | Once: add `## Blocked` with `PR closed without merging on <date>`, `Next step`: `Person: move to To do for a new PR, or to Canceled`. |
 | `Review`, no PR, has `## Result`, `Auto-merge` not ticked | Leave it. `Next step`: `Person: read the result, then move the card to Accepted`. |
 | `In progress`, newest `Claimed:` line older than `claimStaleHours`, no push to its branch in the last `claimStaleHours` | Return it (below) with `the run that claimed it stopped`. |
-| `In progress`, no `Claimed:` line, last edited more than `claimStaleHours` ago | Leave it: a person's session has it. Name it in your report. |
+| `In progress`, no `Claimed:` line, last edited more than `claimStaleHours` ago | Leave it: a person moved it by hand. Name it in your report. |
 | `To do`, `Waits for:` names a card that is `Canceled` or a PR closed without a merge | Move it to `Review`, `Next step`: `Person: the work this card waits for was canceled`. Leave the line. |
 | `To do`, `Waits for:` names a card that is `Done` or a PR that is merged | Remove the line and add `Unblocked <ISO time>: <what finished>` under `## Log`. The card is a candidate in step 2. |
 | Anything else that is not in the skill's table | Change nothing. Name the card and what is wrong in your report. |
