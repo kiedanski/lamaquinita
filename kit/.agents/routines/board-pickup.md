@@ -25,7 +25,8 @@ Do this in every run, also in a run that will take no card. It is what keeps a c
 staying where nobody looks at it. The states and their owners are the table "Who has the card"
 in the board-loop skill. Read each card in `Review`, `Accepted` and `In progress` in full, with its Notion
 comments, and each `To do` card that has a `Waits for:` line. For a card with a `PR`, read the
-PR, the check runs and statuses of its head commit, and its reviews. Take the first row that
+PR, the check runs and statuses of its head commit, and its reviews, its inline review comments
+and the comments in its conversation (a person objects in any of the three). Take the first row that
 applies to the card:
 
 | The card | Do |
@@ -37,7 +38,7 @@ applies to the card:
 | `Accepted`, no PR, has `## Result` (or `Review` with `Auto-merge` ticked) | Move it to `Done`, clear `Next step`. |
 | `Review` or `Accepted`, released, a check or required status is still running, or GitHub has not computed `mergeable` | Wait and read again, up to `merge.waitMinutes` in all for this run. Then merge, or leave it with `Next step`: `Agent: merges when the checks finish`. The next run tries again. |
 | `Review`, PR open with a conflict, a failed check or a failed required status, and no `Claimed:` line without ` Released` younger than `claimStaleHours` | Return it (below) with the reason. Released or not: a red PR is work for an agent, not for a person. |
-| `Accepted`, PR open with a conflict, a failed check or a failed required status, and no such `Claimed:` line | Do not move it. Add `Returned <ISO time>: <reason>` under `## Log` and set `Next step` to `Agent: <reason>`. It is a candidate in step 2, before every `To do` card, and it stays in `Accepted` while it is fixed. The `maxAutoReturns` rule below applies: past it, move the card to `Review`. |
+| `Accepted`, PR open with a conflict, a failed check or a failed required status, and no such `Claimed:` line | Do not move it. If it is not marked for a fix yet (a `Returned` line with no `Fixed` line after it), or the session that claimed the fix stopped (its `Claimed:` line is newer than the `Returned` line and older than `claimStaleHours`), add `Returned <ISO time>: <reason>` under `## Log` and set `Next step` to `Agent: <reason>`. It is a candidate in step 2, before every `To do` card, and it stays in `Accepted` while it is fixed. The `maxAutoReturns` rule below applies: past it, move the card to `Review`. |
 | `Accepted`, PR closed without a merge | Move it to `Review` and treat it as the row for that below. |
 | `Review` or `Accepted`, released, PR is a draft, no other gate fails | Mark the PR ready for review, then treat it as the rows above. |
 | `Review`, PR open and green, not released | Leave it. `Next step`: `Person: watch the video, then move the card to Accepted`. |
@@ -59,7 +60,6 @@ applies to the card:
 | Checks green | Every check run and commit status on the PR's head commit has concluded `success`, `neutral` or `skipped`. There is at least one, unless `merge.allowNoChecks` is `true` |
 | Required statuses | Each name in `merge.requiredStatuses` is `success` on the head commit |
 | Reviewed | Only when `merge.requireReviewOnHead` is `true`: at least one submitted review (any state but `PENDING`) whose `commit_id` is the PR's current head commit |
-| No changes requested | For each reviewer, their latest review that is `APPROVED`, `CHANGES_REQUESTED` or `DISMISSED` is not `CHANGES_REQUESTED` |
 | Mergeable | GitHub reports the PR `mergeable` (no conflicts) |
 
 Read the card and its comments once more right before the merge: still `Review` or `Accepted`,
@@ -80,7 +80,8 @@ page.
 **Return a card to `To do`.** Add `Returned <ISO time>: <reason>` under `## Log`, mark any
 `Claimed:` line ` Released`, clear `Session`, set `Next step` to `Agent: <reason>`, and set
 `Status` to `To do`. Keep `PR`: the next run continues that branch. Count the `Returned` lines
-that are newer than the card's newest `Addressed`, `Answered` or `Merged` line. If there are
+that are newer than the card's newest `Handed over`, `Addressed`, `Answered`, `Fixed` or
+`Merged` line: a return that an agent then fixed does not count. If there are
 already `maxAutoReturns`, do not return it again: add `## Blocked` with the reasons, set
 `Next step` to `Person: an agent failed this <n> times, read Blocked`, and leave the card in
 `Review` (move it there if it was `In progress`).
@@ -114,7 +115,8 @@ Delete no branch. Never move a card into or out of `Canceled`.
    `claimStaleHours`)`. Count after the sweep. If `capacity ≤ 0`, skip to step 4.
 2. Candidates: `To do` cards with no `Waits for:` line, ordered by `Priority` (`Urgent`, `High`,
    `Normal`, `Low`, empty), then oldest first. Cards the sweep returned in this run are
-   candidates too. Before all of them: each `Accepted` card that the sweep marked for a fix. It
+   candidates too. Before all of them: each `Accepted` card that the sweep marked for a fix (a `Returned`
+   line with no `Fixed` line after it, and no `Claimed:` line younger than `claimStaleHours`). It
    is one step from merged.
 3. How many to take:
    - **A run started for a card** (the payload names one): take that card only, if it is among

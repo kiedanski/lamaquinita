@@ -82,9 +82,10 @@ this table is an error: the sweep (`.agents/routines/board-pickup.md`, step 1) r
 
 "Released" means a person agreed to the merge: `Auto-merge` is ticked, or the card is in
 `Accepted`, or (when `merge.approvalReleases` is `true`) a person approved the PR on GitHub at
-its current head commit. Fixing a conflict or a failed check on a released PR does not need a
-new agreement: the person agreed to what the card asks, and the checks and the review of the
-new head commit still have to pass.
+its current head commit. Fixing a conflict or a failed check on a PR released by `Auto-merge` or by
+`Accepted` does not need a new agreement: the person agreed to what the card asks, and the
+checks and the review of the new head commit still have to pass. An approval on GitHub is for
+one head commit: a fix push ends that release, and the card waits for a person again.
 
 **`Next step`.** Each time you park a card or take it, write this field. It starts with the
 owner and says the one action that moves the card: `Person: answer the 2 questions on the card`,
@@ -111,14 +112,15 @@ Agents never write Notion comments on a card, so each comment on a card is from 
 - `## Assumptions`: written by the agent: one line per choice it made where the card did not
   say (step 4).
 - `## Result`: written by the agent on a card whose work is not a code change (below).
-- `## Log`: the agent's own lines: `Claimed: …`, `PR opened …`, `Handed over …`, `Returned …`,
+- `## Log`: the agent's own lines: `Claimed: …`, `PR opened …`, `Handed over …`, `Returned …`, `Fixed …`,
   `Merged …`.
   A person can add `Waits for: <card URL or PR URL>` here (an agent can too, when a card says
   that it follows another): no run takes the card until that card is `Done` or that PR is merged.
 
 **The card's mark** is the newest time among its `Handed over`, `Addressed` and `Answered`
-lines and its `(agent, <time>)` lines: the last moment an agent took in everything a person had
-written. What a person wrote before the mark is handled.
+lines: the last moment an agent took in everything a person had written. Only those three lines
+set it; an `(agent, <time>)` line or a `Fixed` line does not. What a person wrote before the
+mark is handled. A card with none of those lines has its PR's creation time as its mark.
 
 **What counts as a person's open words on a card in `Review` or `Accepted`.** Any of these,
 newer than the card's mark:
@@ -127,8 +129,11 @@ newer than the card's mark:
 - text under the agent's last line in `## Questions` or `## Blocked`;
 - a Notion comment on the card;
 - a box under `## Parts` that is not ticked, on a card with no open `## Questions`;
-- on the PR: a *Request changes* review that is the reviewer's latest decision, or a review
-  comment from a person on the current head commit with no reply.
+- on the PR, whatever head commit it was written on: a review that is not an approval
+  (*Request changes*, or a *Comment* review with a body), an inline review comment, or a
+  comment in the PR's conversation. A PR opened from a person's own account cannot get
+  *Request changes* from that person, so a *Comment* review or a plain PR comment is how they
+  object on GitHub.
 
 A person who writes any of these has sent the work back, whether or not they moved the card.
 
@@ -175,7 +180,8 @@ last 32 hex characters of the URL (dashes removed), lowercase. Every PR body car
    progress`, and never put it in `Backlog`.** In this order: write `## Questions` (the card is
    ambiguous in a way that changes what you would build, or needs a product decision) or
    `## Blocked` (anything else); mark your `Claimed:` line ` Released`; set `Next step` to
-   `Person: <the one thing to do>`; move the card to `Review`. Leave an open PR as it is.
+   `Person: <the one thing to do>`; add `Handed over <ISO time>` under `## Log` (the card's mark);
+   move the card to `Review`. Leave an open PR as it is.
 
    One exception: a failure of the environment and not of the card (a missing tool, no network
    to the board or to GitHub, checks that fail on the default branch too) blocks no card. Mark
@@ -213,7 +219,8 @@ last 32 hex characters of the URL (dashes removed), lowercase. Every PR body car
    - A card you claimed in `Accepted` (to fix its PR) stays in `Accepted`:
      `Next step`: `Agent: merges when the checks pass`. Write no `Handed over` line for it: a
      conflict or check fix answers nothing a person wrote, so the mark stays, and words a
-     person wrote during the fix still stop the merge.
+     person wrote during the fix still stop the merge. Write `Fixed <ISO time>, <sha>` under
+     `## Log` after the push instead: it tells the sweep that the fix is done.
 10. **If you are still there, finish.** Wait for the checks and the review of the head commit
     and fix what they find. If the card is released when they pass, merge as the pickup
     routine's step 1 says. The card does not depend on you for this: if your session ends, the

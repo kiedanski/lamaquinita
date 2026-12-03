@@ -69,6 +69,11 @@ with a nit goes back for ever); a person's words are measured from the card's ma
 the start of the card (or old comments send a new card back); and a fix in `Accepted` does not
 move the mark (or an objection written during the fix is merged over).
 
+The second review added one more: a person's words on the PR count on any head commit and in
+any form (a *Comment* review, a plain PR comment), because a person cannot give *Request
+changes* on a PR opened from their own account. It follows that a comment always means "change
+something". To say that the work is good, a person moves the card.
+
 ## Not yet verified
 
 Stated plainly so nobody relies on these by accident:
