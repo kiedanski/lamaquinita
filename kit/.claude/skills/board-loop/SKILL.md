@@ -62,6 +62,7 @@ this table is an error: the sweep (`.agents/routines/board-pickup.md`, step 1) r
 | `To do` | it has no unmet `Waits for:` line | agent | A pickup run claims it. The webhook starts one at once; the schedule starts one otherwise. |
 | `To do` | it has a `Waits for:` line that is not met | sweep | The sweep removes the line when the named card is `Done` or the named PR is merged. If the named card is `Canceled` or the PR closed without a merge, it parks the card in `Review` for a person. |
 | `In progress` | its newest `Claimed:` line is younger than `claimStaleHours` | agent | The agent hands over to `Review`. |
+| `In progress` | its newest `Claimed:` line is older than `claimStaleHours` and its branch had a push in that time | agent | The run is alive. The agent hands over to `Review`. |
 | `In progress` | its newest `Claimed:` line is older than `claimStaleHours` and its branch has had no push in that time | sweep | The sweep returns it to `To do`. The next run continues the same branch. |
 | `In progress` | it has no `Claimed:` line (a person moved it by hand) | person | The person moves the card. The sweep reports it after `claimStaleHours`. |
 | `Review` | the PR is merged | sweep | The sweep moves it to `Done`. |

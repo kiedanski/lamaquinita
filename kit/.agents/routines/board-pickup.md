@@ -44,6 +44,7 @@ applies to the card:
 | `Review`, PR open, not released, and green or with checks or a required status still running | Leave it. `Next step`: `Person: watch the video, then move the card to Accepted`. |
 | `Review`, PR closed without a merge | Once: add `## Blocked` with `PR closed without merging on <date>`, `Next step`: `Person: move to To do for a new PR, or to Canceled`. |
 | `Review`, no PR, has `## Result`, `Auto-merge` not ticked | Leave it. `Next step`: `Person: read the result, then move the card to Accepted`. |
+| `In progress`, newest `Claimed:` line older than `claimStaleHours`, a push to its branch in the last `claimStaleHours` | Leave it: the run is alive. It counts in `capacity`. |
 | `In progress`, newest `Claimed:` line older than `claimStaleHours`, no push to its branch in the last `claimStaleHours` | Return it (below) with `the run that claimed it stopped`. |
 | `In progress`, no `Claimed:` line, last edited more than `claimStaleHours` ago | Leave it: a person moved it by hand. Name it in your report. |
 | `To do`, `Waits for:` names a card that is `Canceled` or a PR closed without a merge | Move it to `Review`, `Next step`: `Person: the work this card waits for was canceled`. Leave the line. |
@@ -114,7 +115,7 @@ Delete no branch. Never move a card into or out of `Canceled`.
 ## 2. Claim `To do` cards
 
 1. `capacity = maxInProgress − (cards in In progress or Accepted whose newest `Claimed:` line is younger than
-   `claimStaleHours`)`. Count after the sweep. If `capacity ≤ 0`, skip to step 4.
+   `claimStaleHours`, or whose branch had a push in that time)`. Count after the sweep. If `capacity ≤ 0`, skip to step 4.
 2. Candidates: `To do` cards with no `Waits for:` line, ordered by `Priority` (`Urgent`, `High`,
    `Normal`, `Low`, empty), then oldest first. Cards the sweep returned in this run are
    candidates too. Before all of them: each `Accepted` card that the sweep marked for a fix (a `Returned`
