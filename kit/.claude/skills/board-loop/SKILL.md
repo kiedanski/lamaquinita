@@ -120,7 +120,8 @@ Agents never write Notion comments on a card, so each comment on a card is from 
 **The card's mark** is the newest time among its `Handed over`, `Addressed` and `Answered`
 lines: the last moment an agent took in everything a person had written. Only those three lines
 set it; an `(agent, <time>)` line or a `Fixed` line does not. What a person wrote before the
-mark is handled. A card with none of those lines has its PR's creation time as its mark.
+mark is handled. A card with none of those lines has its PR's creation time as its mark, or the
+card's creation time when it has no PR.
 
 **What counts as a person's open words on a card in `Review` or `Accepted`.** Any of these,
 newer than the card's mark:
@@ -136,6 +137,8 @@ newer than the card's mark:
   object on GitHub.
 
 A person who writes any of these has sent the work back, whether or not they moved the card.
+That holds also while a session still has the card: the sweep returns it, and that session ends
+at its next push. To talk to a session that is still open, a person writes to that session.
 
 The time of a comment or a review is the time it was created, never the time of a later edit.
 
@@ -287,7 +290,8 @@ a plan. Do the work, then write `## Result` on the card: the answer first, then 
 and links to anything you made. Evidence follows the table in the walkthrough-evidence skill
 (the commands and their output are enough). Leave `PR` empty. With `Auto-merge` ticked, move
 the card to `Done`. Otherwise set `Next step` to `Person: read the result, then move the card
-to Accepted` and move the card to `Review`. A person
+to Accepted`, add `Handed over <ISO time>` under `## Log` (the mark), and move the card to
+`Review`. A person
 who wants more writes under `## Review`, as for any card.
 
 ## Rules
