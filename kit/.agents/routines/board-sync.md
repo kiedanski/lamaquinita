@@ -10,7 +10,7 @@ Read .agents/routines/board-sync.md and follow it exactly.
 ## Steps
 
 1. Read `.agents/lamaquinita.json`.
-2. Query the board for cards in `Review` or `Done` that have a `PR`.
+2. Query the board for cards in `In progress`, `Review` or `Done` that have a `PR`.
 3. Fetch the stage refs the config names, shallowly:
 
    ```bash
@@ -28,8 +28,10 @@ Read .agents/routines/board-sync.md and follow it exactly.
 5. For each card:
    - PR merged and card not in `Done` → move it to `Done`, add `Merged <ISO time>: <sha>` under
      `## Log` (someone merged on GitHub).
-   - PR closed without merging and card in `Review` → move it to `Backlog`, add
-     `## Blocked` with `PR closed without merging on <date>`.
+   - PR merged and card in `Done` → clear `Next step` if it is not empty.
+   - PR closed without merging and card in `Review` → leave it in `Review`. If it has no
+     `## Blocked` yet, add one with `PR closed without merging on <date>` and set `Next step`
+     to `Person: move to To do for a new PR, or to Canceled`.
    - Set `Reached` to exactly the `reached` list. A stage in `unknown` keeps its current value on
      the card; never remove a stage because it could not be checked.
 6. Reply with one line per card that changed. Nothing else.

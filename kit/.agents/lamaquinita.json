@@ -17,6 +17,20 @@
 
   "maxInProgress": 5,
   "claimWaitSeconds": 30,
+  "claimStaleHours": 6,
+  "$comment_claimStaleHours": "A card In progress whose claim is older than this, with no push since, is returned to To do by the next pickup run.",
+  "maxAutoReturns": 3,
+  "$comment_maxAutoReturns": "How many times in a row the pickup may send a card back to To do by itself (stopped run, conflict, failed check) before it leaves the card in Review for a person.",
+
+  "merge": {
+    "$comment": "What a pickup run checks before it merges a released PR. A PR is released when a person ticks Auto-merge on its card, or approves it on GitHub if approvalReleases is true.",
+    "approvalReleases": true,
+    "requiredStatuses": [],
+    "$comment_requiredStatuses": "Names of commit statuses or check runs that must be success on the head commit, for example a review bot's status.",
+    "requireReviewOnHead": false,
+    "allowNoChecks": false,
+    "waitMinutes": 15
+  },
 
   "checks": {
     "$comment": "Commands an agent runs before opening or updating a PR. Leave empty to rely on CI alone.",

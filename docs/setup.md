@@ -40,16 +40,19 @@ Create a Notion database (full-page) with these properties. The names must match
 | Property | Type | Options |
 |---|---|---|
 | `Name` | Title | |
-| `Status` | Status | `Backlog`, `To do`, `In progress`, `Review`, `Done`, `Canceled` |
+| `Status` | Status | `Backlog`, `To do`, `In progress`, `Review`, `Accepted`, `Done`, `Canceled` |
 | `Priority` | Select | `Urgent`, `High`, `Normal`, `Low` |
 | `PR` | URL | |
 | `Video` | Files & media | |
 | `Session` | URL | |
 | `Reached` | Multi-select | one option per stage `name` in the config |
 | `Auto-merge` | Checkbox | |
+| `Next step` | Text | |
 
-Then, by hand in Notion: make `Backlog` the default `Status`, and add a board view grouped by
-`Status`. Copy the database URL into `board.url` and its data source id (`collection://…`) into
+Then, by hand in Notion: make `Backlog` the default `Status`, add a board view grouped by
+`Status`, and show `Next step` on the cards of that view. `Next step` is how the board says who
+must act on a card: it starts with `Person:` or `Agent:`. A view filtered to `Next step` starts
+with `Person:` is the list of what waits for you. Copy the database URL into `board.url` and its data source id (`collection://…`) into
 `board.dataSource`. Asking an agent with the Notion connector to "fetch this database and give me
 its data source id" is the quickest way to get the id.
 
@@ -76,8 +79,8 @@ repository, a cloud environment that can run your project's checks, and the conn
 
 | Routine | Prompt | Connectors | Trigger |
 |---|---|---|---|
-| Board pickup | `Read .agents/routines/board-pickup.md and follow it exactly. The card that started this run, if any, is named in the routine-fire-payload block.` | Notion, GitHub | Schedule: hourly (every 2 hours once the webhook is set up) |
-| Board sync | `Read .agents/routines/board-sync.md and follow it exactly.` | Notion, GitHub | Schedule: a few times a day |
+| Board pickup | `Read .agents/routines/board-pickup.md and follow it exactly. The card that started this run, if any, is named in the routine-fire-payload block.` | Notion, GitHub | Schedule: hourly (every 2 hours once the webhook is set up). **Required**, also with the webhook |
+| Board sync (only fills `Reached`; the pickup already moves merged cards to `Done`) | `Read .agents/routines/board-sync.md and follow it exactly.` | Notion, GitHub | Schedule: a few times a day |
 | Incident response (optional) | `Read .agents/routines/incident-response.md and follow it exactly.` | Notion, GitHub, Slack | API, called by your monitoring tool for critical alerts only |
 
 Routines run with nobody watching. In your connector settings
@@ -91,7 +94,11 @@ GitHub and Slack tools the routines use to always allowed; otherwise a run stops
 2. Press **Run now** on the pickup routine.
 3. Within one run the card should reach `Review` with a PR and a video. Read the session (the
    card's `Session` link) if it does not.
-4. Tick `Auto-merge` (or approve on GitHub) and run the pickup again.
+4. Move the card to `Accepted` and run the pickup again. It merges the PR and moves the card to
+   `Done`. A card with `Auto-merge` ticked from the start needs neither step.
+5. Check the schedule: the routine's page must show a next run. A pickup routine that has only
+   an API trigger works until the first card that needs a second look, and then that card stays
+   where it is. [design.md](design.md#no-dead-ends) lists what the schedule does.
 
 ## 6. Optional: pick cards up immediately
 
