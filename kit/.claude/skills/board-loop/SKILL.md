@@ -137,7 +137,10 @@ newer than the card's mark:
 
 A person who writes any of these has sent the work back, whether or not they moved the card.
 
-Not a person's words, whatever account posted them: a review bot's review and its inline
+The time of a comment or a review is the time it was created, never the time of a later edit.
+
+Not a person's words: a comment or a review whose author is a bot account (`user.type` is
+`Bot`, for example a CI workflow's report). And, whatever account posted them: a review bot's review and its inline
 comments (name the bot's marker or account in `merge.botCommentMarkers`), and any comment an
 agent wrote. An agent ends each GitHub comment, review and reply with the footer the project uses for
 it, written exactly as it is in `merge.botCommentMarkers`. A comment without it is read as a
