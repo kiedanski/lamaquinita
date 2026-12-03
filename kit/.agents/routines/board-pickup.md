@@ -35,13 +35,13 @@ applies to the card:
 | `Review` or `Accepted`, a person's open words on it (the skill says what counts: newer than the card's mark, and never a bot's or an agent's comment) | Move it to `To do`, `Next step`: `Agent: rework, <n> points from the review`. This also holds when `Auto-merge` is ticked: a person's newer words win over the box. |
 | `Review`, open `## Questions` or exact `## Blocked`, nothing written since | Leave it. Make sure `Next step` starts with `Person:`. |
 | `Review` or `Accepted`, released, every merge gate passes | Merge (below). |
-| `Accepted`, no PR, has `## Result` (or `Review` with `Auto-merge` ticked) | Move it to `Done`, clear `Next step`. |
+| No PR, has `## Result`, and either `Accepted` or `Review` with `Auto-merge` ticked | Move it to `Done`, clear `Next step`. |
 | `Review` or `Accepted`, released, a check or required status is still running, or GitHub has not computed `mergeable` | Wait and read again, up to `merge.waitMinutes` in all for this run. Then merge, or leave it with `Next step`: `Agent: merges when the checks finish`. The next run tries again. |
 | `Review`, PR open with a conflict, a failed check or a failed required status, and no `Claimed:` line without ` Released` younger than `claimStaleHours` | Return it (below) with the reason. Released or not: a red PR is work for an agent, not for a person. |
 | `Accepted`, PR open with a conflict, a failed check or a failed required status, and no such `Claimed:` line | Do not move it. If it is not marked for a fix yet (a `Returned` line with no `Fixed` line after it), or the session that claimed the fix stopped (its `Claimed:` line is newer than the `Returned` line and older than `claimStaleHours`), add `Returned <ISO time>: <reason>` under `## Log` and set `Next step` to `Agent: <reason>`. It is a candidate in step 2, before every `To do` card, and it stays in `Accepted` while it is fixed. The `maxAutoReturns` rule below applies: past it, move the card to `Review`. |
 | `Accepted`, PR closed without a merge | Move it to `Review` and treat it as the row for that below. |
 | `Review` or `Accepted`, released, PR is a draft, no other gate fails | Mark the PR ready for review, then treat it as the rows above. |
-| `Review`, PR open and green, not released | Leave it. `Next step`: `Person: watch the video, then move the card to Accepted`. |
+| `Review`, PR open, not released, and green or with checks or a required status still running | Leave it. `Next step`: `Person: watch the video, then move the card to Accepted`. |
 | `Review`, PR closed without a merge | Once: add `## Blocked` with `PR closed without merging on <date>`, `Next step`: `Person: move to To do for a new PR, or to Canceled`. |
 | `Review`, no PR, has `## Result`, `Auto-merge` not ticked | Leave it. `Next step`: `Person: read the result, then move the card to Accepted`. |
 | `In progress`, newest `Claimed:` line older than `claimStaleHours`, no push to its branch in the last `claimStaleHours` | Return it (below) with `the run that claimed it stopped`. |
@@ -80,8 +80,10 @@ page.
 **Return a card to `To do`.** Add `Returned <ISO time>: <reason>` under `## Log`, mark any
 `Claimed:` line ` Released`, clear `Session`, set `Next step` to `Agent: <reason>`, and set
 `Status` to `To do`. Keep `PR`: the next run continues that branch. Count the `Returned` lines
-that are newer than the card's newest `Handed over`, `Addressed`, `Answered`, `Fixed` or
-`Merged` line: a return that an agent then fixed does not count. If there are
+that are newer than the card's newest `Addressed`, `Answered` or `Merged` line (the last time
+a person's words moved the work), and leave out those whose reason is a merge conflict: the
+base branch moving is not a failed try. A return for a failed check counts also when an agent
+pushed a fix after it, so a fix that goes red again each time stops at the limit. If there are
 already `maxAutoReturns`, do not return it again: add `## Blocked` with the reasons, set
 `Next step` to `Person: an agent failed this <n> times, read Blocked`, and leave the card in
 `Review` (move it there if it was `In progress`).

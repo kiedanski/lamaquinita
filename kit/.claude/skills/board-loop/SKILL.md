@@ -63,7 +63,7 @@ this table is an error: the sweep (`.agents/routines/board-pickup.md`, step 1) r
 | `To do` | it has a `Waits for:` line that is not met | sweep | The sweep removes the line when the named card is `Done` or the named PR is merged. If the named card is `Canceled` or the PR closed without a merge, it parks the card in `Review` for a person. |
 | `In progress` | its newest `Claimed:` line is younger than `claimStaleHours` | agent | The agent hands over to `Review`. |
 | `In progress` | its newest `Claimed:` line is older than `claimStaleHours` and its branch has had no push in that time | sweep | The sweep returns it to `To do`. The next run continues the same branch. |
-| `In progress` | it has no `Claimed:` line (a person started the session) | person | The session hands over, or the person moves the card. The sweep reports it after `claimStaleHours`. |
+| `In progress` | it has no `Claimed:` line (a person moved it by hand) | person | The person moves the card. The sweep reports it after `claimStaleHours`. |
 | `Review` | the PR is merged | sweep | The sweep moves it to `Done`. |
 | `Accepted` | every merge gate passes, or the card has a `## Result` and no PR | sweep | The sweep merges the PR and moves the card to `Done`. |
 | `Accepted` | checks are still running | sweep | The sweep waits `merge.waitMinutes`, then the next run tries again. |
@@ -139,8 +139,9 @@ A person who writes any of these has sent the work back, whether or not they mov
 
 Not a person's words, whatever account posted them: a review bot's review and its inline
 comments (name the bot's marker or account in `merge.botCommentMarkers`), and any comment an
-agent wrote. An agent ends each GitHub comment with the footer the project uses for it, and
-that footer is in `merge.botCommentMarkers` too. A bot's findings gate the merge through its
+agent wrote. An agent ends each GitHub comment, review and reply with the footer the project uses for
+it, written exactly as it is in `merge.botCommentMarkers`. A comment without it is read as a
+person's and sends the card back. A bot's findings gate the merge through its
 status, not through this rule.
 
 ## Identifying a card
@@ -152,7 +153,10 @@ last 32 hex characters of the URL (dashes removed), lowercase. Every PR body car
 ## Working a card
 
 1. **Read the card** in full: title, body, every `##` section, its Notion comments, `PR`,
-   `## Log`.
+   `## Log`. Every session that takes a card, started by a person or by the pickup routine,
+   has a `Claimed: <session URL> <ISO time>` line under `## Log` (the routine's claim step
+   writes it; a session a person started adds it now): it is what stops the sweep from taking
+   the card while you work or answer the review.
 2. **Decide: new work or rework.**
    - No `PR` field → new work. Create a branch `board/<short-slug>-<first 8 chars of page id>`.
      If that branch already exists on the remote (a run that stopped left it), continue it.
