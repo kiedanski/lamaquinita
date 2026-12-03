@@ -30,11 +30,11 @@ test('every open status has a row, and every row has an owner and a way out', ()
   }
 });
 
-test('a card that waits for a person is in Backlog, Review or a session a person started', () => {
+test('a card that waits for a person is in Backlog, Review or a card a person moved by hand', () => {
   for (const r of rows.filter((x) => x.owner === 'person')) {
     assert.ok(r.status !== 'To do', `To do must never wait for a person: ${r.when}`);
     assert.ok(r.status !== 'Accepted', `Accepted must never wait for a person: ${r.when}`);
-    if (r.status === 'In progress') assert.match(r.when, /a person started/);
+    if (r.status === 'In progress') assert.match(r.when, /a person moved it by hand/);
   }
 });
 

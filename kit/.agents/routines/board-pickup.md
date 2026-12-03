@@ -25,26 +25,29 @@ Do this in every run, also in a run that will take no card. It is what keeps a c
 staying where nobody looks at it. The states and their owners are the table "Who has the card"
 in the board-loop skill. Read each card in `Review`, `Accepted` and `In progress` in full, with its Notion
 comments, and each `To do` card that has a `Waits for:` line. For a card with a `PR`, read the
-PR, the check runs and statuses of its head commit, and its reviews. Take the first row that
+PR, the check runs and statuses of its head commit, and its reviews, its inline review comments
+and the comments in its conversation (a person objects in any of the three). Take the first row that
 applies to the card:
 
 | The card | Do |
 |---|---|
 | `Review`, `Accepted` or `In progress`, PR merged | Move it to `Done`, clear `Next step`, add `Merged <ISO time>: <merge sha>` under `## Log`. |
-| `Review` or `Accepted`, a person's open words on it (the skill says what counts; in `Accepted`, only words newer than the move there) | Move it to `To do`, `Next step`: `Agent: rework, <n> points from the review`. This also holds when `Auto-merge` is ticked: a person's newer words win over the box. |
+| `Review` or `Accepted`, a person's open words on it (the skill says what counts: newer than the card's mark, and never a bot's or an agent's comment) | Move it to `To do`, `Next step`: `Agent: rework, <n> points from the review`. This also holds when `Auto-merge` is ticked: a person's newer words win over the box. |
 | `Review`, open `## Questions` or exact `## Blocked`, nothing written since | Leave it. Make sure `Next step` starts with `Person:`. |
 | `Review` or `Accepted`, released, every merge gate passes | Merge (below). |
-| `Accepted`, no PR, has `## Result` (or `Review` with `Auto-merge` ticked) | Move it to `Done`, clear `Next step`. |
+| No PR, has `## Result`, and either `Accepted` or `Review` with `Auto-merge` ticked | Move it to `Done`, clear `Next step`. |
 | `Review` or `Accepted`, released, a check or required status is still running, or GitHub has not computed `mergeable` | Wait and read again, up to `merge.waitMinutes` in all for this run. Then merge, or leave it with `Next step`: `Agent: merges when the checks finish`. The next run tries again. |
 | `Review`, PR open with a conflict, a failed check or a failed required status, and no `Claimed:` line without ` Released` younger than `claimStaleHours` | Return it (below) with the reason. Released or not: a red PR is work for an agent, not for a person. |
-| `Accepted`, PR open with a conflict, a failed check or a failed required status, and no such `Claimed:` line | Do not move it. Add `Returned <ISO time>: <reason>` under `## Log` and set `Next step` to `Agent: <reason>`. It is a candidate in step 2, before every `To do` card, and it stays in `Accepted` while it is fixed. The `maxAutoReturns` rule below applies: past it, move the card to `Review`. |
+| `Accepted`, PR open with a conflict, a failed check or a failed required status, and no such `Claimed:` line | Do not move it. If it is not marked for a fix yet (a `Returned` line with no `Fixed` line after it), or the session that claimed the fix stopped (its `Claimed:` line is newer than the `Returned` line and older than `claimStaleHours`), add `Returned <ISO time>: <reason>` under `## Log` and set `Next step` to `Agent: <reason>`. It is a candidate in step 2, before every `To do` card, and it stays in `Accepted` while it is fixed. The `maxAutoReturns` rule below applies: past it, move the card to `Review`. |
 | `Accepted`, PR closed without a merge | Move it to `Review` and treat it as the row for that below. |
 | `Review` or `Accepted`, released, PR is a draft, no other gate fails | Mark the PR ready for review, then treat it as the rows above. |
-| `Review`, PR open and green, not released | Leave it. `Next step`: `Person: watch the video, then move the card to Accepted`. |
+| `Review`, PR open, not released, and green or with checks or a required status still running | Leave it. `Next step`: `Person: watch the video, then move the card to Accepted`. |
 | `Review`, PR closed without a merge | Once: add `## Blocked` with `PR closed without merging on <date>`, `Next step`: `Person: move to To do for a new PR, or to Canceled`. |
 | `Review`, no PR, has `## Result`, `Auto-merge` not ticked | Leave it. `Next step`: `Person: read the result, then move the card to Accepted`. |
+| `In progress`, newest `Claimed:` line older than `claimStaleHours`, a push to its branch in the last `claimStaleHours` | Leave it: the run is alive. It counts in `capacity`. |
 | `In progress`, newest `Claimed:` line older than `claimStaleHours`, no push to its branch in the last `claimStaleHours` | Return it (below) with `the run that claimed it stopped`. |
-| `In progress`, no `Claimed:` line, last edited more than `claimStaleHours` ago | Leave it: a person's session has it. Name it in your report. |
+| `In progress`, no `Claimed:` line, last edited more than `claimStaleHours` ago | Leave it: a person moved it by hand. Name it in your report. |
+| `To do`, `Waits for:` names a card that is `Canceled` or a PR closed without a merge | Move it to `Review`, `Next step`: `Person: the work this card waits for was canceled`. Leave the line. |
 | `To do`, `Waits for:` names a card that is `Done` or a PR that is merged | Remove the line and add `Unblocked <ISO time>: <what finished>` under `## Log`. The card is a candidate in step 2. |
 | Anything else that is not in the skill's table | Change nothing. Name the card and what is wrong in your report. |
 
@@ -58,10 +61,10 @@ applies to the card:
 | Checks green | Every check run and commit status on the PR's head commit has concluded `success`, `neutral` or `skipped`. There is at least one, unless `merge.allowNoChecks` is `true` |
 | Required statuses | Each name in `merge.requiredStatuses` is `success` on the head commit |
 | Reviewed | Only when `merge.requireReviewOnHead` is `true`: at least one submitted review (any state but `PENDING`) whose `commit_id` is the PR's current head commit |
-| No changes requested | For each reviewer, their latest review that is `APPROVED`, `CHANGES_REQUESTED` or `DISMISSED` is not `CHANGES_REQUESTED` |
 | Mergeable | GitHub reports the PR `mergeable` (no conflicts) |
 
-Read the card once more right before the merge: still `Review` or `Accepted`, still released. Merge with the
+Read the card and its comments once more right before the merge: still `Review` or `Accepted`,
+still released, no person's open words since the card's mark. Merge with the
 head commit pinned, so a push that lands in between makes the merge fail instead of merging
 unreviewed code:
 
@@ -78,7 +81,10 @@ page.
 **Return a card to `To do`.** Add `Returned <ISO time>: <reason>` under `## Log`, mark any
 `Claimed:` line ` Released`, clear `Session`, set `Next step` to `Agent: <reason>`, and set
 `Status` to `To do`. Keep `PR`: the next run continues that branch. Count the `Returned` lines
-that are newer than the card's newest `Addressed`, `Answered` or `Merged` line. If there are
+that are newer than the card's newest `Addressed`, `Answered` or `Merged` line (the last time
+a person's words moved the work), and leave out those whose reason is a merge conflict: the
+base branch moving is not a failed try. A return for a failed check counts also when an agent
+pushed a fix after it, so a fix that goes red again each time stops at the limit. If there are
 already `maxAutoReturns`, do not return it again: add `## Blocked` with the reasons, set
 `Next step` to `Person: an agent failed this <n> times, read Blocked`, and leave the card in
 `Review` (move it there if it was `In progress`).
@@ -109,10 +115,11 @@ Delete no branch. Never move a card into or out of `Canceled`.
 ## 2. Claim `To do` cards
 
 1. `capacity = maxInProgress − (cards in In progress or Accepted whose newest `Claimed:` line is younger than
-   `claimStaleHours`)`. Count after the sweep. If `capacity ≤ 0`, skip to step 4.
+   `claimStaleHours`, or whose branch had a push in that time)`. Count after the sweep. If `capacity ≤ 0`, skip to step 4.
 2. Candidates: `To do` cards with no `Waits for:` line, ordered by `Priority` (`Urgent`, `High`,
    `Normal`, `Low`, empty), then oldest first. Cards the sweep returned in this run are
-   candidates too. Before all of them: each `Accepted` card that the sweep marked for a fix. It
+   candidates too. Before all of them: each `Accepted` card that the sweep marked for a fix (a `Returned`
+   line with no `Fixed` line after it, and no `Claimed:` line younger than `claimStaleHours`). It
    is one step from merged.
 3. How many to take:
    - **A run started for a card** (the payload names one): take that card only, if it is among
@@ -147,7 +154,8 @@ them one after another. A card you cannot finish is parked in `Review` with `## 
 `## Blocked` and a `Person:` line in `Next step` (the skill, step 4). Do not put it in
 `To do` or in `Backlog`: the next run would take it and fail the same way.
 
-Before the run ends, check each card you claimed: none is still `In progress`. A card you
+Before the run ends, check each card you claimed: none is still `In progress`, and your
+`Claimed:` line on each is marked ` Released`. A card you
 fixed in `Accepted` goes through the merge gates again in this run: merge it when they pass.
 
 ## 4. Finish

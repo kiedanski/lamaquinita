@@ -45,7 +45,7 @@ change one, give it: `ROUTINE_TOKEN=<new> bash infra/board-webhook/deploy.sh`.
 
 ## 3. Add the Notion automations
 
-Notion database automations need a paid Notion plan. On the board, add two automations:
+Notion database automations need a paid Notion plan. On the board, add three automations, and a fourth that is optional:
 
 | When | Action |
 |---|---|
