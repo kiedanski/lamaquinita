@@ -19,7 +19,7 @@ const rows = skill
   .map(([status, when, owner, wayOut]) => ({ status: status.replace(/`/g, ''), when, owner, wayOut }));
 
 test('every open status has a row, and every row has an owner and a way out', () => {
-  for (const status of ['Backlog', 'To do', 'In progress', 'Review']) {
+  for (const status of ['Backlog', 'To do', 'In progress', 'Review', 'Accepted']) {
     assert.ok(rows.some((r) => r.status === status), `no row for ${status}`);
   }
   for (const r of rows) {
@@ -33,6 +33,7 @@ test('every open status has a row, and every row has an owner and a way out', ()
 test('a card that waits for a person is in Backlog, Review or a session a person started', () => {
   for (const r of rows.filter((x) => x.owner === 'person')) {
     assert.ok(r.status !== 'To do', `To do must never wait for a person: ${r.when}`);
+    assert.ok(r.status !== 'Accepted', `Accepted must never wait for a person: ${r.when}`);
     if (r.status === 'In progress') assert.match(r.when, /a person started/);
   }
 });

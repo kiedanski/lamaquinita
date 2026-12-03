@@ -40,7 +40,7 @@ Create a Notion database (full-page) with these properties. The names must match
 | Property | Type | Options |
 |---|---|---|
 | `Name` | Title | |
-| `Status` | Status | `Backlog`, `To do`, `In progress`, `Review`, `Done`, `Canceled` |
+| `Status` | Status | `Backlog`, `To do`, `In progress`, `Review`, `Accepted`, `Done`, `Canceled` |
 | `Priority` | Select | `Urgent`, `High`, `Normal`, `Low` |
 | `PR` | URL | |
 | `Video` | Files & media | |
@@ -94,7 +94,8 @@ GitHub and Slack tools the routines use to always allowed; otherwise a run stops
 2. Press **Run now** on the pickup routine.
 3. Within one run the card should reach `Review` with a PR and a video. Read the session (the
    card's `Session` link) if it does not.
-4. Tick `Auto-merge` (or approve on GitHub) and run the pickup again.
+4. Move the card to `Accepted` and run the pickup again. It merges the PR and moves the card to
+   `Done`. A card with `Auto-merge` ticked from the start needs neither step.
 5. Check the schedule: the routine's page must show a next run. A pickup routine that has only
    an API trigger works until the first card that needs a second look, and then that card stays
    where it is. [design.md](design.md#no-dead-ends) lists what the schedule does.

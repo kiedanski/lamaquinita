@@ -7,8 +7,13 @@
 - **poteto-mode for every card.** The board-loop skill asks for it explicitly rather than relying
   on pstack's routing hook, and a session without pstack blocks the card instead of quietly
   building it another way. `workflow.pstack: false` turns this off.
-- **A person merges.** The only ways to merge are a GitHub approval, a person saying "merge" in a
-  session, or a person ticking `Auto-merge`. Agents never tick it.
+- **A person agrees to each merge, once.** Before the work: tick `Auto-merge`. After it: move
+  the card to `Accepted` (or approve on GitHub, or say "merge" in a session). Agents do
+  neither. `Accepted` is a column and not a second box because the board then shows what is
+  agreed and not yet merged, and a drag is the gesture a board already teaches.
+- **An agreement survives a mechanical fix.** A conflict or a failed check on a released PR is
+  fixed by an agent and merged, with no new agreement. The checks and the review of the new
+  head commit still gate the merge. Asking again is how accepted work came to wait for days.
 - **Card ids, not URLs.** Notion links one page by several URL forms; PRs are matched to cards by
   the 32-hex page id.
 - **Auto-merge checks GitHub, not the card's own notes.** No reviewer's latest decision may be
